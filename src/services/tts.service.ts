@@ -6,7 +6,6 @@ const GEMINI_TTS_URL =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent";
 
 export async function generateSpeech(body: TTSRequestBody): Promise<Buffer> {
-
   const { text, voice = "Puck", pitch } = body;
 
   // Apply pitch prefix
@@ -49,7 +48,7 @@ export async function generateSpeech(body: TTSRequestBody): Promise<Buffer> {
     contents: [
       {
         role: "user",
-        parts: [{ text }],
+        parts: [{ text: processedText }],
       },
     ],
     generationConfig: {
@@ -62,22 +61,12 @@ export async function generateSpeech(body: TTSRequestBody): Promise<Buffer> {
         },
       },
     },
-    systemInstruction: {
-      parts: [
-        {
-          text: "Convert the provided text into speech. Do not generate text. Only return audio.",
-        },
-      ],
-    },
   };
   try {
-
-
-
     const response = await axios.post<GeminiAudioResponse>(
       `${GEMINI_TTS_URL}?key=${apiKey}`,
       payload,
-      { headers: { "Content-Type": "application/json" } }
+      { headers: { "Content-Type": "application/json" } },
     );
     console.log("Turbo Log  ~ generateSpeech ~ response:", response);
 
